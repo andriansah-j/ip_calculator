@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IP Nexus - Advanced IP Calculator & Subnetter</title>
+  <meta name="description" content="A premium, real-time IPv4 and IPv6 subnet calculator, converter, and subnetting assistant.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Animated Mesh Glow Orbs -->
+  <div class="mesh-glow bg-glow-1"></div>
+  <div class="mesh-glow bg-glow-2"></div>
+  <div class="mesh-glow bg-glow-3"></div>
+
+  <!-- Core App Container -->
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="network"></i>
+        </div>
+        <div class="logo-text">
+          <h1>IP <span class="gradient-text">Nexus</span></h1>
+          <p>IPv4 & IPv6 Subnet Architect</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="app-tabs" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ipv4">
+        <i data-lucide="binary"></i>
+        <span>IPv4 Calculator</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ipv6">
+        <i data-lucide="globe-2"></i>
+        <span>IPv6 Calculator</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="subnetter">
+        <i data-lucide="git-fork"></i>
+        <span>Subnet Generator</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="converter">
+        <i data-lucide="refresh-cw"></i>
+        <span>IP Converter</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      <!-- ================= IPv4 CALCULATOR ================= -->
+      <section id="tab-ipv4" class="tab-content active">
+        <div class="calculator-grid">
+          <!-- Input Card -->
+          <div class="card glass-card span-input">
+            <h2 class="card-title"><i data-lucide="sliders"></i> IPv4 Parameters</h2>
+            <div class="input-form-group">
+              <div class="input-field-wrapper">
+                <label for="ipv4-address">IP Address</label>
+                <input type="text" id="ipv4-address" placeholder="192.168.1.1" value="192.168.1.1" autocomplete="off">
+                <span class="validation-badge" id="ipv4-address-validation"></span>
+              </div>
+              <div class="input-field-wrapper">
+                <label for="ipv4-mask">Subnet Mask / CIDR</label>
+                <div class="mask-input-combo">
+                  <input type="text" id="ipv4-mask" placeholder="/24 or 255.255.255.0" value="/24" autocomplete="off">
+                  <select id="ipv4-cidr-select">
+                    <!-- Javascript will populate CIDRs -->
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="slider-wrapper">
+              <div class="slider-labels">
+                <span>CIDR Prefix:</span>
+                <span id="ipv4-cidr-slider-value" class="badge">/24</span>
+              </div>
+              <input type="range" id="ipv4-cidr-slider" min="0" max="32" value="24" class="range-slider">
+            </div>
+
+            <div class="card-actions">
+              <button id="ipv4-calc-btn" class="btn btn-primary"><i data-lucide="cpu"></i> Calculate</button>
+              <button id="ipv4-clear-btn" class="btn btn-secondary"><i data-lucide="trash-2"></i> Clear</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Details Output Card -->
+          <div class="card glass-card span-results">
+            <div class="results-header">
+              <h2 class="card-title"><i data-lucide="activity"></i> Calculation Results</h2>
+              <button class="btn btn-sm btn-secondary copy-all-btn" data-target="ipv4-results"><i data-lucide="copy"></i> Copy All</button>
+            </div>
+            <div class="results-grid" id="ipv4-results">
+              <div class="result-tile">
+                <span class="tile-label">IP Address</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v4-out-ip">192.168.1.1</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Network Address</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v4-out-network">192.168.1.0</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Subnet Mask</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v4-out-mask">255.255.255.0</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Broadcast Address</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v4-out-broadcast">192.168.1.255</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Usable Host Range</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v4-out-range">192.168.1.1 - 192.168.1.254</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Usable Hosts</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v4-out-hosts">254</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Wildcard Mask</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v4-out-wildcard">0.0.0.255</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">IP Details (Class & Type)</span>
+                <div class="tile-value-container">
+                  <span class="tile-value" id="v4-out-details">Class C, Private Network</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Binary Bit Toggler Card -->
+          <div class="card glass-card span-full">
+            <h2 class="card-title"><i data-lucide="toggle-left"></i> Interactive IPv4 Binary Grid <span class="card-subtitle">(Click bits to toggle)</span></h2>
+            <div class="binary-grid-container">
+              <div class="octet-block" data-octet="0">
+                <div class="octet-header">Octet 1: <span id="v4-bin-oct-0-dec" class="mono font-bold">192</span></div>
+                <div class="bit-row">
+                  <button class="bit-btn" data-bit="31">1</button>
+                  <button class="bit-btn" data-bit="30">1</button>
+                  <button class="bit-btn" data-bit="29">0</button>
+                  <button class="bit-btn" data-bit="28">0</button>
+                  <button class="bit-btn" data-bit="27">0</button>
+                  <button class="bit-btn" data-bit="26">0</button>
+                  <button class="bit-btn" data-bit="25">0</button>
+                  <button class="bit-btn" data-bit="24">0</button>
+                </div>
+                <div class="bit-weights">
+                  <span>128</span><span>64</span><span>32</span><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span>
+                </div>
+              </div>
+              <span class="binary-dot">.</span>
+              <div class="octet-block" data-octet="1">
+                <div class="octet-header">Octet 2: <span id="v4-bin-oct-1-dec" class="mono font-bold">168</span></div>
+                <div class="bit-row">
+                  <button class="bit-btn" data-bit="23">1</button>
+                  <button class="bit-btn" data-bit="22">0</button>
+                  <button class="bit-btn" data-bit="21">1</button>
+                  <button class="bit-btn" data-bit="20">0</button>
+                  <button class="bit-btn" data-bit="19">1</button>
+                  <button class="bit-btn" data-bit="18">0</button>
+                  <button class="bit-btn" data-bit="17">0</button>
+                  <button class="bit-btn" data-bit="16">0</button>
+                </div>
+                <div class="bit-weights">
+                  <span>128</span><span>64</span><span>32</span><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span>
+                </div>
+              </div>
+              <span class="binary-dot">.</span>
+              <div class="octet-block" data-octet="2">
+                <div class="octet-header">Octet 3: <span id="v4-bin-oct-2-dec" class="mono font-bold">1</span></div>
+                <div class="bit-row">
+                  <button class="bit-btn" data-bit="15">0</button>
+                  <button class="bit-btn" data-bit="14">0</button>
+                  <button class="bit-btn" data-bit="13">0</button>
+                  <button class="bit-btn" data-bit="12">0</button>
+                  <button class="bit-btn" data-bit="11">0</button>
+                  <button class="bit-btn" data-bit="10">0</button>
+                  <button class="bit-btn" data-bit="9">0</button>
+                  <button class="bit-btn" data-bit="8">1</button>
+                </div>
+                <div class="bit-weights">
+                  <span>128</span><span>64</span><span>32</span><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span>
+                </div>
+              </div>
+              <span class="binary-dot">.</span>
+              <div class="octet-block" data-octet="3">
+                <div class="octet-header">Octet 4: <span id="v4-bin-oct-3-dec" class="mono font-bold">1</span></div>
+                <div class="bit-row">
+                  <button class="bit-btn" data-bit="7">0</button>
+                  <button class="bit-btn" data-bit="6">0</button>
+                  <button class="bit-btn" data-bit="5">0</button>
+                  <button class="bit-btn" data-bit="4">0</button>
+                  <button class="bit-btn" data-bit="3">0</button>
+                  <button class="bit-btn" data-bit="2">0</button>
+                  <button class="bit-btn" data-bit="1">0</button>
+                  <button class="bit-btn" data-bit="0">1</button>
+                </div>
+                <div class="bit-weights">
+                  <span>128</span><span>64</span><span>32</span><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span>
+                </div>
+              </div>
+            </div>
+            <div class="binary-mask-overlay">
+              <span class="overlay-text">Subnet boundary shown by overlay line</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= IPv6 CALCULATOR ================= -->
+      <section id="tab-ipv6" class="tab-content">
+        <div class="calculator-grid">
+          <!-- Input Card -->
+          <div class="card glass-card span-input">
+            <h2 class="card-title"><i data-lucide="sliders"></i> IPv6 Parameters</h2>
+            <div class="input-form-group">
+              <div class="input-field-wrapper span-two">
+                <label for="ipv6-address">IPv6 Address</label>
+                <input type="text" id="ipv6-address" placeholder="2001:db8::1" value="2001:db8::1" autocomplete="off">
+                <span class="validation-badge" id="ipv6-address-validation"></span>
+              </div>
+            </div>
+            
+            <div class="slider-wrapper">
+              <div class="slider-labels">
+                <span>Prefix Length (CIDR):</span>
+                <span id="ipv6-cidr-slider-value" class="badge">/64</span>
+              </div>
+              <input type="range" id="ipv6-cidr-slider" min="0" max="128" value="64" class="range-slider">
+            </div>
+
+            <div class="card-actions">
+              <button id="ipv6-calc-btn" class="btn btn-primary"><i data-lucide="cpu"></i> Calculate</button>
+              <button id="ipv6-clear-btn" class="btn btn-secondary"><i data-lucide="trash-2"></i> Clear</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Details Output Card -->
+          <div class="card glass-card span-results">
+            <div class="results-header">
+              <h2 class="card-title"><i data-lucide="activity"></i> Calculation Results</h2>
+              <button class="btn btn-sm btn-secondary copy-all-btn" data-target="ipv6-results"><i data-lucide="copy"></i> Copy All</button>
+            </div>
+            <div class="results-grid" id="ipv6-results">
+              <div class="result-tile">
+                <span class="tile-label">Compressed IPv6</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v6-out-ip">2001:db8::1</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Expanded IPv6</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v6-out-expanded">2001:0db8:0000:0000:0000:0000:0000:0001</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Network/Prefix Address</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v6-out-network">2001:db8::</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">First Host Address</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v6-out-host-min">2001:db8::1</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Last Host Address</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v6-out-host-max">2001:db8::ffff:ffff:ffff:ffff</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Total IP Addresses</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono copyable" id="v6-out-hosts">18,446,744,073,709,551,616</span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Scientific Notation</span>
+                <div class="tile-value-container">
+                  <span class="tile-value mono" id="v6-out-hosts-scientific">1.84 &times; 10<sup>19</sup></span>
+                </div>
+              </div>
+              <div class="result-tile">
+                <span class="tile-label">Address Type & Scope</span>
+                <div class="tile-value-container">
+                  <span class="tile-value" id="v6-out-details">Global Unicast (Documentation Range)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Binary Bit Toggler Card (scrollable/expandable list) -->
+          <div class="card glass-card span-full">
+            <div class="toggle-card-header">
+              <h2 class="card-title"><i data-lucide="toggle-left"></i> Interactive IPv6 Binary Grid <span class="card-subtitle">(Hextets breakdown, click to toggle)</span></h2>
+              <button id="ipv6-toggle-bin-view" class="btn btn-sm btn-secondary">Toggle Compact Mode</button>
+            </div>
+            
+            <div class="ipv6-binary-grid" id="v6-binary-grid">
+              <!-- Hextets will be rendered dynamically by JavaScript for better performance & flexibility -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SUBNET GENERATOR ================= -->
+      <section id="tab-subnetter" class="tab-content">
+        <div class="subnetter-grid">
+          <!-- Input Card -->
+          <div class="card glass-card">
+            <h2 class="card-title"><i data-lucide="git-fork"></i> Subnet Partitioning Tool</h2>
+            <div class="input-form-group vertical">
+              <div class="radio-tab-combo">
+                <button type="button" class="radio-tab active" id="sub-ip-v4-tab">IPv4</button>
+                <button type="button" class="radio-tab" id="sub-ip-v6-tab">IPv6</button>
+              </div>
+
+              <div class="input-field-wrapper">
+                <label for="sub-base-network">Base Network Address</label>
+                <input type="text" id="sub-base-network" placeholder="192.168.1.0/24" value="192.168.1.0/24" autocomplete="off">
+                <span class="input-helper">Must include base prefix (e.g., /24)</span>
+              </div>
+
+              <div class="input-field-wrapper">
+                <label for="sub-divide-method">Partition Strategy</label>
+                <select id="sub-divide-method">
+                  <option value="num-subnets">Number of Subnets</option>
+                  <option value="hosts-per-subnet">Hosts per Subnet (IPv4 Only)</option>
+                </select>
+              </div>
+
+              <div class="input-field-wrapper">
+                <label for="sub-divide-value" id="sub-divide-value-label">Target Number of Subnets</label>
+                <input type="number" id="sub-divide-value" min="1" max="1024" value="4">
+                <span class="input-helper" id="sub-divide-helper">Generates 4 subnet partitions</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button id="subnet-generate-btn" class="btn btn-primary"><i data-lucide="play"></i> Partition Subnets</button>
+            </div>
+          </div>
+
+          <!-- Output Card -->
+          <div class="card glass-card span-results-full">
+            <div class="results-header">
+              <h2 class="card-title"><i data-lucide="table"></i> Generated Subnets Network Map</h2>
+              <div class="header-buttons">
+                <button id="subnet-export-csv" class="btn btn-sm btn-secondary"><i data-lucide="download"></i> Export CSV</button>
+                <button id="subnet-copy-table" class="btn btn-sm btn-secondary"><i data-lucide="copy"></i> Copy Data</button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="subnet-table" id="subnet-result-table">
+                <thead>
+                  <tr>
+                    <th>Subnet #</th>
+                    <th>Network Range</th>
+                    <th>Netmask / CIDR</th>
+                    <th>Usable Host range</th>
+                    <th>Broadcast / Anycast</th>
+                    <th>Usable IPs</th>
+                  </tr>
+                </thead>
+                <tbody id="subnet-table-body">
+                  <!-- JS Will populate generated subnets -->
+                  <tr>
+                    <td colspan="6" class="table-placeholder">Click 'Partition Subnets' to generate the network map</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= IP CONVERTER ================= -->
+      <section id="tab-converter" class="tab-content">
+        <div class="converter-card-container">
+          <div class="card glass-card converter-card">
+            <h2 class="card-title"><i data-lucide="refresh-cw"></i> Real-time Multi-Format Playground</h2>
+            <p class="card-desc">Type in any input box below. The calculator will automatically detect the format, convert it, and sync all fields in real-time.</p>
+            
+            <div class="converter-fields">
+              <div class="input-field-wrapper">
+                <div class="field-header">
+                  <label for="conv-standard">Standard String Address</label>
+                  <span class="badge badge-accent">IPv4 or IPv6</span>
+                </div>
+                <input type="text" id="conv-standard" placeholder="192.168.1.1 or 2001:db8::1" value="192.168.1.1" autocomplete="off" class="mono font-large">
+              </div>
+
+              <div class="input-field-wrapper">
+                <div class="field-header">
+                  <label for="conv-integer">Integer (Decimal) Value</label>
+                  <span class="badge badge-primary">BigInt representation</span>
+                </div>
+                <input type="text" id="conv-integer" placeholder="3232235777" value="3232235777" autocomplete="off" class="mono font-large">
+              </div>
+
+              <div class="input-field-wrapper">
+                <div class="field-header">
+                  <label for="conv-hex">Hexadecimal String</label>
+                  <span class="badge badge-purple">Hex Value</span>
+                </div>
+                <input type="text" id="conv-hex" placeholder="c0a80101" value="c0a80101" autocomplete="off" class="mono font-large">
+              </div>
+
+              <div class="input-field-wrapper">
+                <div class="field-header">
+                  <label for="conv-binary">Binary Representation</label>
+                  <span class="badge badge-cyan">0s & 1s</span>
+                </div>
+                <textarea id="conv-binary" placeholder="11000000101010000000000000000001" autocomplete="off" rows="3" class="mono textarea-mono"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 IP Nexus Subnet Architect. Made for engineers, network admins, and educators.</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JS Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
