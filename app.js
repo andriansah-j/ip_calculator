@@ -471,20 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const networkInt = (ipInt & maskInt) >>> 0;
     const broadcastInt = (ipInt | wildcardInt) >>> 0;
 
-    let hostMinInt, hostMaxInt, usableHosts;
-    if (prefix === 32) {
-      hostMinInt = ipInt;
-      hostMaxInt = ipInt;
-      usableHosts = 1;
-    } else if (prefix === 31) {
-      hostMinInt = networkInt;
-      hostMaxInt = broadcastInt;
-      usableHosts = 2;
-    } else {
-      hostMinInt = (networkInt + 1) >>> 0;
-      hostMaxInt = (broadcastInt - 1) >>> 0;
-      usableHosts = (broadcastInt - networkInt - 1);
-    }
+    const { broadcast, range, usableHosts } = formatIPv4SubnetDetails(networkInt, broadcastInt, prefix);
 
     // Determine IP Class
     let ipClass = 'Unknown';
@@ -522,14 +509,52 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('v4-out-ip').textContent = cleanIp;
     document.getElementById('v4-out-network').textContent = valToIp4(networkInt) + ` /${prefix}`;
     document.getElementById('v4-out-mask').textContent = valToIp4(maskInt);
-    document.getElementById('v4-out-broadcast').textContent = valToIp4(broadcastInt);
-    document.getElementById('v4-out-range').textContent = `${valToIp4(hostMinInt)} - ${valToIp4(hostMaxInt)}`;
+    document.getElementById('v4-out-broadcast').textContent = broadcast;
+    document.getElementById('v4-out-range').textContent = range;
     document.getElementById('v4-out-hosts').textContent = usableHosts.toLocaleString();
     document.getElementById('v4-out-wildcard').textContent = valToIp4(wildcardInt);
     document.getElementById('v4-out-details').textContent = `Class ${ipClass}, ${ipType}`;
 
     // Update Interactive Bit Buttons
     updateIPv4BinaryGrid(ipInt, prefix);
+  }
+
+  function formatIPv4SubnetDetails(networkInt, broadcastInt, prefix) {
+    if (prefix === 32) {
+      return {
+        broadcast: 'N/A',
+        range: valToIp4(networkInt),
+        usableHosts: 1
+      };
+    }
+    if (prefix === 31) {
+      return {
+        broadcast: 'N/A',
+        range: `${valToIp4(networkInt)} - ${valToIp4(broadcastInt)}`,
+        usableHosts: 2
+      };
+    }
+    const hostMinInt = (networkInt + 1) >>> 0;
+    const hostMaxInt = (broadcastInt - 1) >>> 0;
+    return {
+      broadcast: valToIp4(broadcastInt),
+      range: `${valToIp4(hostMinInt)} - ${valToIp4(hostMaxInt)}`,
+      usableHosts: broadcastInt - networkInt - 1
+    };
+  }
+
+  function getIPv4PrefixForHosts(requiredHosts) {
+    if (requiredHosts <= 1) {
+      return { prefix: 32, actualHosts: 1 };
+    }
+    if (requiredHosts === 2) {
+      return { prefix: 31, actualHosts: 2 };
+    }
+    const hostBits = Math.ceil(Math.log2(requiredHosts + 2));
+    return {
+      prefix: 32 - hostBits,
+      actualHosts: Math.pow(2, hostBits) - 2
+    };
   }
 
   function initIPv4BinaryToggler() {
@@ -929,10 +954,7 @@ document.addEventListener('DOMContentLoaded', () => {
         divideInput.max = 16777214; // A reasonable max size
         
         // Calculate prefix size based on hosts
-        const requiredIPs = val + 2; // +2 for network and broadcast
-        const hostBits = Math.ceil(Math.log2(requiredIPs));
-        const actualHosts = Math.pow(2, hostBits) - 2;
-        const prefix = 32 - hostBits;
+        const { prefix, actualHosts } = getIPv4PrefixForHosts(val);
         
         divideHelper.textContent = `Generates subnets with prefix /${prefix} supporting up to ${actualHosts} hosts`;
       }
@@ -1036,9 +1058,7 @@ document.addEventListener('DOMContentLoaded', () => {
           subnetCount = Math.pow(2, extraBits);
         } else {
           // Hosts per subnet
-          const requiredIPs = divideVal + 2;
-          const hostBits = Math.ceil(Math.log2(requiredIPs));
-          newPrefix = 32 - hostBits;
+          newPrefix = getIPv4PrefixForHosts(divideVal).prefix;
           
           if (newPrefix < basePrefix) {
             tbody.innerHTML = `<tr><td colspan="6" class="table-placeholder text-danger">Required hosts per subnet exceeds base network size. Max prefix size allowed is /${basePrefix}</td></tr>`;
@@ -1065,28 +1085,15 @@ document.addEventListener('DOMContentLoaded', () => {
           const subNetInt = (ipInt + i * subnetSize) >>> 0;
           const subBcastInt = (subNetInt | wildcardVal) >>> 0;
           
-          let subMinInt, subMaxInt, usableHosts;
-          if (newPrefix === 32) {
-            subMinInt = subNetInt;
-            subMaxInt = subNetInt;
-            usableHosts = 1;
-          } else if (newPrefix === 31) {
-            subMinInt = subNetInt;
-            subMaxInt = subBcastInt;
-            usableHosts = 2;
-          } else {
-            subMinInt = (subNetInt + 1) >>> 0;
-            subMaxInt = (subBcastInt - 1) >>> 0;
-            usableHosts = subBcastInt - subNetInt - 1;
-          }
+          const { broadcast, range, usableHosts } = formatIPv4SubnetDetails(subNetInt, subBcastInt, newPrefix);
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td class="font-bold">${i + 1}</td>
             <td class="mono font-bold">${valToIp4(subNetInt)}</td>
             <td class="mono">${valToIp4(maskVal)} <span class="badge">/${newPrefix}</span></td>
-            <td class="mono">${valToIp4(subMinInt)} - ${valToIp4(subMaxInt)}</td>
-            <td class="mono">${valToIp4(subBcastInt)}</td>
+            <td class="mono">${range}</td>
+            <td class="mono">${broadcast}</td>
             <td class="mono font-bold">${usableHosts.toLocaleString()}</td>
           `;
           
